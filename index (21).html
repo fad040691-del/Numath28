@@ -1,0 +1,2128 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>เลขชิงชัย</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      padding: 8px;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      font-size: 13px;
+    }
+    .container {
+      max-width: 440px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+    .title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+      color: #0f172a;
+    }
+    .subtitle {
+      font-size: 11px;
+      color: #64748b;
+      margin: 2px 0 0;
+    }
+    .card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px;
+      margin-bottom: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+    .score-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8px 9px;
+    }
+    .score-card.active-player {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .stat-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .total-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .target-num {
+      font-size: 22px;
+      font-weight: 900;
+      color: #dc2626;
+      line-height: 1.1;
+    }
+    .turn-text {
+      color: #2563eb;
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 4px;
+      outline: none;
+      background: #fff;
+      color: #0f172a;
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: #3b82f6;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: #fff;
+      width: 100%;
+    }
+    .btn-success {
+      background: #16a34a;
+      color: #fff;
+    }
+    .btn-warning {
+      background: #ea580c;
+      color: #fff;
+    }
+    .btn-purple {
+      background: #9333ea;
+      color: #fff;
+    }
+    .btn-dark {
+      background: #0f172a;
+      color: #fff;
+    }
+    .btn-light {
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .btn-sm {
+      padding: 5px 8px;
+      font-size: 11px;
+    }
+    .room-code-box {
+      background: #eff6ff;
+      border: 2px dashed #3b82f6;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      margin-top: 8px;
+    }
+    .room-code {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #1d4ed8;
+    }
+    .qr-box {
+      margin: 8px auto 4px;
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 8px;
+      display: inline-block;
+      border: 1px solid #bfdbfe;
+    }
+    .scanner-box {
+      margin-top: 8px;
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .scanner-video {
+      width: 100%;
+      max-height: 220px;
+      border-radius: 8px;
+      background: #000000;
+      object-fit: cover;
+    }
+    .equation-box {
+      min-height: 76px;
+      background: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      margin: 6px 0;
+    }
+    .num-pad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin: 8px 0;
+    }
+    .op-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .hand-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    /* ดีไซน์การ์ดสไตล์แถบเฉียงตามภาพตัวอย่าง */
+    .game-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4.1;
+      min-height: 78px;
+      border: 2px solid #0f172a;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.14);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+    .game-card:active:not(:disabled) {
+      transform: translateY(1px) scale(0.97);
+    }
+    .game-card:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .game-card.used {
+      opacity: 0.35;
+      filter: grayscale(0.75);
+      cursor: not-allowed;
+    }
+    .game-card.selected {
+      transform: translateY(-4px);
+      box-shadow: 0 0 0 2.5px #2563eb, 0 6px 12px rgba(37, 99, 235, 0.28);
+    }
+    .game-card.mini-token {
+      width: 48px;
+      min-height: 66px;
+      aspect-ratio: 3 / 4.1;
+      flex: 0 0 auto;
+      cursor: default;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    /* พื้นหลังแถบเฉียงสีขาวตรงกลาง */
+    .card-bg-blue {
+      background: linear-gradient(125deg, #1d4ed8 0%, #1d4ed8 26%, #ffffff 26.5%, #ffffff 73.5%, #1d4ed8 74%, #1d4ed8 100%);
+    }
+    .card-bg-crimson {
+      background: linear-gradient(125deg, #881337 0%, #881337 26%, #ffffff 26.5%, #ffffff 73.5%, #881337 74%, #881337 100%);
+    }
+    .card-bg-green {
+      background: linear-gradient(125deg, #15803d 0%, #15803d 26%, #ffffff 26.5%, #ffffff 73.5%, #15803d 74%, #15803d 100%);
+    }
+    .card-bg-yellow {
+      background: linear-gradient(125deg, #eab308 0%, #eab308 26%, #ffffff 26.5%, #ffffff 73.5%, #eab308 74%, #eab308 100%);
+    }
+    .card-bg-op {
+      background: linear-gradient(125deg, #0f172a 0%, #0f172a 26%, #ffffff 26.5%, #ffffff 73.5%, #0f172a 74%, #0f172a 100%);
+    }
+    .card-bg-special {
+      background: linear-gradient(125deg, #0f172a 0%, #0f172a 26%, #ffffff 26.5%, #ffffff 73.5%, #0f172a 74%, #0f172a 100%);
+    }
+    .card-bg-wild {
+      background:
+        linear-gradient(125deg, #dc2626 0%, #dc2626 11%, #0f172a 11.5%, #0f172a 26%, #ffffff 26.5%, #ffffff 73.5%, #0f172a 74%, #0f172a 88.5%, #1d4ed8 89%, #1d4ed8 100%);
+    }
+
+    .card-corner {
+      position: absolute;
+      background: #ffffff;
+      border: 1.5px solid #0f172a;
+      color: #0f172a;
+      font-weight: 900;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 2px;
+      font-size: 11px;
+      z-index: 2;
+    }
+    .card-corner.tl {
+      top: 4px;
+      left: 4px;
+    }
+    .card-corner.br {
+      bottom: 4px;
+      right: 4px;
+      transform: rotate(180deg);
+    }
+    .card-center {
+      position: relative;
+      z-index: 2;
+      font-weight: 900;
+      color: #0f172a;
+      font-size: 20px;
+      line-height: 1;
+      text-align: center;
+    }
+    .card-center.wild-pill {
+      font-size: 11px;
+      padding: 4px 7px;
+      border: 1.5px solid #0f172a;
+      border-radius: 999px;
+      background: #ffffff;
+    }
+    .game-card.mini-token .card-corner {
+      font-size: 9px;
+      padding: 1px 3px;
+      top: 3px;
+      left: 3px;
+    }
+    .game-card.mini-token .card-corner.br {
+      top: auto;
+      left: auto;
+      bottom: 3px;
+      right: 3px;
+    }
+    .game-card.mini-token .card-center {
+      font-size: 15px;
+    }
+    .game-card.mini-token .card-center.wild-pill {
+      font-size: 9px;
+      padding: 2px 4px;
+    }
+    .op-btn {
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .game-card.card-bg-op {
+      background: linear-gradient(125deg, #0f172a 0%, #0f172a 26%, #ffffff 26.5%, #ffffff 73.5%, #0f172a 74%, #0f172a 100%) !important;
+      color: #0f172a !important;
+    }
+    .game-card.card-bg-blue {
+      background: linear-gradient(125deg, #1d4ed8 0%, #1d4ed8 26%, #ffffff 26.5%, #ffffff 73.5%, #1d4ed8 74%, #1d4ed8 100%) !important;
+    }
+    .game-card.card-bg-crimson {
+      background: linear-gradient(125deg, #881337 0%, #881337 26%, #ffffff 26.5%, #ffffff 73.5%, #881337 74%, #881337 100%) !important;
+    }
+    .game-card.card-bg-green {
+      background: linear-gradient(125deg, #15803d 0%, #15803d 26%, #ffffff 26.5%, #ffffff 73.5%, #15803d 74%, #15803d 100%) !important;
+    }
+    .game-card.card-bg-yellow {
+      background: linear-gradient(125deg, #eab308 0%, #eab308 26%, #ffffff 26.5%, #ffffff 73.5%, #eab308 74%, #eab308 100%) !important;
+    }
+    .game-card.card-bg-special {
+      background: linear-gradient(125deg, #0f172a 0%, #0f172a 26%, #ffffff 26.5%, #ffffff 73.5%, #0f172a 74%, #0f172a 100%) !important;
+    }
+    .game-card.card-bg-wild {
+      background:
+        linear-gradient(125deg, #dc2626 0%, #dc2626 11%, #0f172a 11.5%, #0f172a 26%, #ffffff 26.5%, #ffffff 73.5%, #0f172a 74%, #0f172a 88.5%, #1d4ed8 89%, #1d4ed8 100%) !important;
+    }
+    .wild-picker {
+      margin-top: 8px;
+      padding: 8px;
+      background: #faf5ff;
+      border: 1.5px solid #c084fc;
+      border-radius: 8px;
+    }
+    .wild-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .wild-opt {
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 7px;
+      border: 1.5px solid #9333ea;
+      background: #ffffff;
+      color: #581c87;
+      cursor: pointer;
+    }
+    .wild-opt.active {
+      background: #9333ea;
+      color: #ffffff;
+    }
+
+    .status-msg {
+      min-height: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 5px 0;
+      color: #b91c1c;
+    }
+    .status-msg.ok {
+      color: #15803d;
+    }
+    .history-list {
+      max-height: 105px;
+      overflow-y: auto;
+      font-size: 11px;
+    }
+    .history-item {
+      padding: 4px 0;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+    .winner-box {
+      background: #fef9c3;
+      border: 2px solid #eab308;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1 class="title">เลขชิงชัย</h1>
+        <p class="subtitle">ปุ่มใหญ่ กดง่าย 2–4 คน • ย้อนกลับทิศทาง • บล็อค • +2 / +4 • การ์ดอะไรก็ได้</p>
+      </div>
+      <div style="display:flex; gap:4px;">
+        <button id="rulesToggleBtn" class="btn btn-light btn-sm" onclick="toggleRulesBox()">📖 กติกา</button>
+        <button id="soundToggleBtn" class="btn btn-light btn-sm" onclick="toggleSound()">🔊 เสียง: เปิด</button>
+        <button id="leaveBtn" class="btn btn-light btn-sm hidden" onclick="leaveGame()">ออก</button>
+      </div>
+    </div>
+
+    <!-- หน้าต่าง/กล่องกติกาการเล่น -->
+    <div id="rulesBox" class="card hidden" style="background:#eff6ff; border-color:#93c5fd;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-weight:800; color:#1e3a8a; font-size:13px;">📖 กติกาการเล่น "เลขชิงชัย"</span>
+        <button type="button" class="btn btn-light btn-sm" onclick="toggleRulesBox()">ปิด</button>
+      </div>
+      <div style="font-size:12px; line-height:1.55; color:#1e293b;">
+        <div style="font-weight:700; color:#0f172a; margin-top:4px;">1. เป้าหมายและชัยชนะ</div>
+        <div>• วาง <b>การ์ดตัวเลข</b> และ <b>การ์ดเครื่องหมาย (+, -, ×, ÷, =)</b> สร้างเป็นสมการที่ถูกต้องเป็นจริง (เช่น <code>2 + 3 = 5</code> หรือ <code>2 × 3 = 4 + 2</code>)</div>
+        <div>• สมการถูกต้องได้ <b>+1 แต้ม</b> • เล่นสูงสุด <b>5 รอบ</b> หรือผู้ทำคะแนนถึง <b>10 แต้ม</b> ก่อนเป็นผู้ชนะ</div>
+
+        <div style="font-weight:700; color:#0f172a; margin-top:6px;">2. การเล่นในแต่ละเทิร์น</div>
+        <div>• กดการ์ดตัวเลขและเครื่องหมาย (รวมถึงเครื่องหมาย <b>=</b>) วางสมการอิสระให้ทั้งสองฝั่งเท่ากัน แล้วกด <b>ส่งคำตอบ</b></div>
+        <div>• ใช้ปุ่ม <b>ลบ 1 ตัว</b> หรือ <b>ล้างทั้งหมด</b> ได้เมื่อต้องการแก้สมการก่อนส่ง</div>
+        <div>• หรือกด <b>จั่วการ์ดพิเศษ</b> เพื่อรับการ์ดพิเศษเพิ่ม 1 ใบ (ถือได้สูงสุด <b>4 ใบ</b>) แล้วส่งต่อเทิร์น</div>
+
+        <div style="font-weight:700; color:#0f172a; margin-top:6px;">3. การ์ดพิเศษทั้ง 5 แบบ</div>
+        <div>• <b>+2</b> / <b>+4</b> : บวกคะแนนให้ตัวเองทันที +2 หรือ +4 แต้ม</div>
+        <div>• <b>⇄ (เปลี่ยนทิศทาง)</b> : กลับทิศทางเทิร์นระหว่างตามเข็ม ↻ และทวนเข็ม ↺ (หากเล่น 2 คน ผู้เล่นเดิมได้เล่นต่อ)</div>
+        <div>• <b>⊘ (ข้ามเทิร์น)</b> : ข้ามเทิร์นของผู้เล่นคนถัดไปทันที</div>
+        <div>• <b>Wild</b> : เลือกใช้เป็นเครื่องหมาย (+, -, ×, ÷, =) หรือเลข 1–9 แทรกลงในสมการได้</div>
+      </div>
+    </div>
+
+    <!-- หน้าล็อบบี้ -->
+    <div id="lobbyView">
+      <div class="card">
+        <label style="font-weight:700;">ชื่อผู้เล่น</label>
+        <input id="playerNameInput" type="text" placeholder="เช่น นักคำนวณ" maxlength="14" />
+        <div style="margin-top:8px;">
+          <label style="font-weight:700;">โหมดการเล่น</label>
+          <select id="playModeSelect" onchange="onPlayModeChange()">
+            <option value="MULTI" selected>ออนไลน์ 2–4 คน (รหัสห้อง)</option>
+            <option value="LOCAL2">เล่น 2 คนในเครื่องเดียว (สลับเทิร์น)</option>
+          </select>
+        </div>
+        <div id="maxPlayersWrap" style="margin-top:8px;">
+          <label style="font-weight:700;">จำนวนผู้เล่นสูงสุดในห้อง</label>
+          <select id="maxPlayersSelect">
+            <option value="2">2 ผู้เล่น</option>
+            <option value="3">3 ผู้เล่น</option>
+            <option value="4" selected>4 ผู้เล่น</option>
+          </select>
+        </div>
+        <div id="localPlayer2Wrap" class="hidden" style="margin-top:8px;">
+          <label style="font-weight:700;">ชื่อผู้เล่นคนที่ 2</label>
+          <input id="player2NameInput" type="text" placeholder="เช่น ผู้เล่น 2" maxlength="14" />
+        </div>
+      </div>
+
+      <div class="card">
+        <button id="createRoomBtn" class="btn btn-primary" onclick="startOrCreateRoom()">สร้างห้องใหม่</button>
+        <div id="hostRoomBox" class="room-code-box hidden">
+          <div style="font-size:11px; color:#475569;">รหัสห้องของคุณ</div>
+          <div id="displayRoomCode" class="room-code">----</div>
+          <div style="font-size:11px; color:#334155;">ส่งรหัสห้องนี้ให้เพื่อนกรอกเพื่อเข้าร่วม</div>
+          <div id="lobbyPlayersText" style="margin-top:6px; font-weight:700; color:#0f172a;">ผู้เล่นในห้อง: 1/4</div>
+          <div style="display:flex; gap:6px; justify-content:center; margin-top:8px; flex-wrap:wrap;">
+            <button id="startMatchBtn" class="btn btn-success btn-sm" onclick="hostStartMatch()">เริ่มเกมทันที</button>
+            <button class="btn btn-light btn-sm" onclick="copyRoomCode()">คัดลอกรหัส</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <label style="font-weight:700;">เข้าร่วมห้องด้วยรหัส</label>
+        <input id="joinCodeInput" type="text" placeholder="กรอกรหัสห้อง 4 ตัว" maxlength="6" style="text-transform:uppercase;" />
+        <div style="margin-top:8px;">
+          <button id="joinRoomBtn" class="btn btn-success" style="width:100%;" onclick="joinRoom()">เข้าร่วมห้อง</button>
+        </div>
+      </div>
+
+      <div id="lobbyStatus" class="status-msg"></div>
+    </div>
+
+    <!-- หน้ากระดานเกม -->
+    <div id="gameView" class="hidden">
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div class="stat-box">
+          <div class="stat-label">รอบการเล่น • <span id="directionBadge">ตามเข็ม ↻</span></div>
+          <div id="roundInfo" class="target-num" style="color:#0f172a;">รอบที่ 1/5</div>
+          <div style="font-size:11px; color:#64748b; margin-top:2px;">วางสมการให้เป็นจริง (=)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">เทิร์นปัจจุบัน</div>
+          <div id="turnPlayerName" class="stat-value turn-text">-</div>
+          <div id="roomInfoText" style="font-size:11px; color:#64748b; margin-top:2px;">ห้อง -</div>
+        </div>
+      </div>
+
+      <div id="scoresGrid" class="grid-2" style="margin-bottom:8px;"></div>
+
+      <div id="winnerBanner" class="winner-box hidden">
+        <div id="winnerTitle" style="font-size:16px; font-weight:900; color:#854d0e;"></div>
+        <div id="winnerSub" style="font-size:12px; margin-top:4px;"></div>
+        <button id="playAgainBtn" class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="requestPlayAgain()">เล่นรอบใหม่</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-weight:700;">สมการของคุณ</span>
+          <span id="calcPreview" style="font-size:12px; font-weight:700; color:#475569;">ผลลัพธ์: -</span>
+        </div>
+
+        <div id="equationBox" class="equation-box"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:4px;">
+          <span style="font-size:11px; font-weight:700; color:#334155;">การ์ดตัวเลข</span>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <button id="drawNumCardBtn" type="button" class="btn btn-dark btn-sm" onclick="drawNumberCard()">+ จั่วการ์ดเลข</button>
+          </div>
+        </div>
+        <div class="num-pad" id="numPad"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:2px;">
+          <span style="font-size:11px; font-weight:700; color:#334155;">การ์ดเครื่องหมาย</span>
+          <div style="display:flex; align-items:center; gap:4px;">
+            <button id="drawOpCardBtn" type="button" class="btn btn-dark btn-sm" onclick="drawOperatorCard()">+ จั่วการ์ดเครื่องหมาย</button>
+          </div>
+        </div>
+        <div class="op-row" id="opRow">
+          <button type="button" class="op-btn" onclick="addOperator('+')">+</button>
+          <button type="button" class="op-btn" onclick="addOperator('-')">-</button>
+          <button type="button" class="op-btn" onclick="addOperator('*')">×</button>
+          <button type="button" class="op-btn" onclick="addOperator('/')">÷</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:6px;">
+          <button class="btn btn-light" onclick="backspaceToken()">ลบ 1 ตัว</button>
+          <button class="btn btn-light" onclick="clearEquation()">ล้างทั้งหมด</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:4px;">
+          <button id="submitEqBtn" class="btn btn-success" style="width:100%;" onclick="submitEquation()">ส่งคำตอบ</button>
+          <button id="endTurnBtn" class="btn btn-light" style="width:100%;" onclick="endMyTurn()">จบเทิร์น</button>
+        </div>
+
+        <!-- การ์ดพิเศษในมือ -->
+        <div style="margin-top:10px; padding-top:8px; border-top:1px dashed #cbd5e1;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:700;">การ์ดพิเศษในมือ (<span id="handCountLabel">0</span>/4)</span>
+            <span style="font-size:10px; color:#64748b;">จั่วเพิ่มได้เมื่อถึงตา</span>
+          </div>
+          <div id="handGrid" class="hand-grid"></div>
+
+          <!-- ตัวเลือกของการ์ด "การ์ดอะไรก็ได้" -->
+          <div id="wildPickerBox" class="wild-picker hidden">
+            <div style="font-size:11px; font-weight:800; color:#6b21a8;">เลือกบทบาทของการ์ด "การ์ดอะไรก็ได้":</div>
+            <div class="wild-picker-grid">
+              <button type="button" class="wild-opt" data-wild="+" onclick="chooseWildRole('+')">+ บวก</button>
+              <button type="button" class="wild-opt" data-wild="-" onclick="chooseWildRole('-')">- ลบ</button>
+              <button type="button" class="wild-opt" data-wild="*" onclick="chooseWildRole('*')">× คูณ</button>
+              <button type="button" class="wild-opt" data-wild="/" onclick="chooseWildRole('/')">÷ หาร</button>
+              <button type="button" class="wild-opt" data-wild="=" onclick="chooseWildRole('=')">= เท่ากับ</button>
+              <button type="button" class="wild-opt" data-wild="ANY_NUM" onclick="chooseWildRole('ANY_NUM')">เลือกเลข 1–9</button>
+            </div>
+            <div id="wildNumSubPicker" class="hidden" style="margin-top:6px;">
+              <div style="font-size:11px; font-weight:700; color:#581c87; margin-bottom:4px;">เลือกเลขที่ต้องการใช้:</div>
+              <div style="display:grid; grid-template-columns: repeat(9, 1fr); gap:4px;" id="wildNumButtons"></div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:6px;">
+            <button id="drawCardBtn" class="btn btn-purple btn-sm" onclick="drawSpecialCard()">จั่วการ์ดพิเศษ</button>
+            <button id="useSpecialBtn" class="btn btn-warning btn-sm" onclick="useSelectedSpecialCard()" disabled>ใช้การ์ดที่เลือก</button>
+          </div>
+        </div>
+
+        <div id="gameStatus" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:700; margin-bottom:4px;">ประวัติการเล่น</div>
+        <div id="historyList" class="history-list">ยังไม่มีการเล่น</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MAX_ROUNDS = 5;
+    const MAX_HAND_SIZE = 4;
+    const SPECIAL_TYPES = ['PLUS2', 'PLUS4', 'REVERSE', 'WILD', 'BLOCK'];
+    const REGULAR_COLORS = ['card-bg-blue', 'card-bg-crimson', 'card-bg-green', 'card-bg-yellow'];
+    const SPECIAL_META = {
+      PLUS2: { label: '+2 คะแนน', badge: '+2', bg: 'card-bg-special', isWild: false, desc: 'ผู้เล่นคนถัดไปจั่ว/เสียแต้ม หรือบวกคะแนนให้ตัวเอง +2' },
+      PLUS4: { label: '+4 คะแนน', badge: '+4', bg: 'card-bg-special', isWild: false, desc: 'บวกคะแนนให้ตัวเองทันที +4' },
+      REVERSE: { label: 'เปลี่ยนทิศทาง', badge: '⇄', bg: 'card-bg-special', isWild: false, desc: 'เปลี่ยนทิศทางการเล่น (ตามเข็ม / ทวนเข็ม)' },
+      WILD: { label: 'Wild (อะไรก็ได้)', badge: 'Wild', bg: 'card-bg-wild', isWild: true, desc: 'ใช้แทนเครื่องหมายหรือเลข 1–9 ในสมการได้' },
+      BLOCK: { label: 'ข้ามเทิร์น', badge: '⊘', bg: 'card-bg-special', isWild: false, desc: 'ข้ามผู้เล่นคนถัดไป 1 ตา' }
+    };
+
+    function buildCardInnerHtml(symbol, bgClass, isWild = false) {
+      const centerCls = isWild ? 'card-center wild-pill' : 'card-center';
+      return `
+        <span class="card-corner tl">${symbol}</span>
+        <span class="${centerCls}">${symbol}</span>
+        <span class="card-corner br">${symbol}</span>
+      `;
+    }
+
+    const APP_PREFIX = 'numchamp_v2_';
+
+    let peer = null;
+    let myId = '';
+    let myName = '';
+    let isHost = false;
+    let hostConn = null;
+    let clientConns = []; // [{ peerId, conn, name }]
+    let currentRoomCode = '';
+
+    let isLocal2Mode = false;
+
+    function onPlayModeChange() {
+      const modeEl = document.getElementById('playModeSelect');
+      const isLocal = modeEl && modeEl.value === 'LOCAL2';
+      const maxPWrap = document.getElementById('maxPlayersWrap');
+      const p2Wrap = document.getElementById('localPlayer2Wrap');
+      const joinCard = document.getElementById('joinRoomBtn') ? document.getElementById('joinRoomBtn').closest('.card') : null;
+      const createBtn = document.getElementById('createRoomBtn');
+      if (maxPWrap) maxPWrap.classList.toggle('hidden', isLocal);
+      if (p2Wrap) p2Wrap.classList.toggle('hidden', !isLocal);
+      if (joinCard) joinCard.classList.toggle('hidden', isLocal);
+      if (createBtn) createBtn.textContent = isLocal ? 'เริ่มเล่น 2 คนในเครื่องนี้' : 'สร้างห้องใหม่';
+    }
+
+    function startOrCreateRoom() {
+      const modeEl = document.getElementById('playModeSelect');
+      if (modeEl && modeEl.value === 'LOCAL2') {
+        startLocal2PlayerGame();
+      } else {
+        createRoom();
+      }
+    }
+
+    function startLocal2PlayerGame() {
+      playSound('special');
+      const p1Name = document.getElementById('playerNameInput').value.trim() || 'ผู้เล่น 1';
+      const p2Input = document.getElementById('player2NameInput');
+      const p2Name = (p2Input && p2Input.value.trim()) || 'ผู้เล่น 2';
+
+      isLocal2Mode = true;
+      isHost = true;
+      currentRoomCode = 'LOCAL2';
+      myId = 'local_p1';
+      myName = p1Name;
+
+      const problem = generateRoundProblem();
+      const prob2 = generateRoundProblem();
+
+      gameState = {
+        started: true,
+        maxPlayers: 2,
+        round: 1,
+        target: problem.target,
+        direction: 1,
+        turnIndex: 0,
+        drawnThisTurn: {},
+        players: [
+          { id: 'local_p1', name: p1Name, score: 0, roundPoints: 0, hand: makeStarterHand() },
+          { id: 'local_p2', name: p2Name, score: 0, roundPoints: 0, hand: makeStarterHand() }
+        ],
+        history: [`เริ่มเกม 2 คนในเครื่องเดียว: ${p1Name} vs ${p2Name}`],
+        winner: null
+      };
+
+      playerBoards = {
+        local_p1: { nums: problem.nums.slice(), ops: ['+', '-', '*', '/'] },
+        local_p2: { nums: prob2.nums.slice(), ops: ['+', '-', '*', '/'] }
+      };
+
+      syncActiveLocal2Board();
+      enterGameView();
+    }
+
+    function syncActiveLocal2Board() {
+      if (!isLocal2Mode) return;
+      const active = gameState.players[gameState.turnIndex];
+      if (!active) return;
+      myId = active.id;
+      myName = active.name;
+      const board = ensurePlayerBoard(active.id, [2, 4, 6, 8]);
+      localNumbers = board.nums.slice();
+      availableOperators = board.ops.slice();
+    }
+
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    let qrScannerActive = false;
+    let qrAnimFrame = null;
+    let qrStream = null;
+
+    let localNumbers = [];
+    let usedIndices = [];
+    let usedOpIndices = [];
+    let equationTokens = []; // { type: 'num'|'op', value: string, numIdx?: number, isWild?: boolean, wildRole?: string }
+    let selectedHandIndex = null;
+    let pendingWildRole = null;
+
+    let gameState = {
+      started: false,
+      maxPlayers: 4,
+      round: 1,
+      target: 24,
+      direction: 1, // 1 = clockwise, -1 = counter-clockwise
+      turnIndex: 0,
+      drawnThisTurn: {},
+      players: [], // { id, name, score, roundPoints, hand: [] }
+      history: [],
+      winner: null
+    };
+
+    function randomSpecialCard() {
+      const idx = Math.floor(Math.random() * SPECIAL_TYPES.length);
+      return SPECIAL_TYPES[idx];
+    }
+
+    function makeStarterHand() {
+      return [randomSpecialCard(), randomSpecialCard()];
+    }
+
+    let audioUnlocked = false;
+    function unlockAudio() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx && AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        if (audioCtx && !audioUnlocked) {
+          const buf = audioCtx.createBuffer(1, 1, 22050);
+          const srcNode = audioCtx.createBufferSource();
+          srcNode.buffer = buf;
+          srcNode.connect(audioCtx.destination);
+          srcNode.start(0);
+          audioUnlocked = true;
+        }
+      } catch (e) {}
+    }
+    ['touchstart', 'pointerdown', 'click', 'keydown'].forEach((evt) => {
+      document.addEventListener(evt, unlockAudio, { passive: true });
+    });
+
+    function ensureAudioContext() {
+      unlockAudio();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.12, type = 'sine', delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        const startTime = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.linearRampToValueAtTime(0.28, startTime + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function playSound(kind) {
+      if (!soundEnabled) return;
+      if (kind === 'tap') playTone(520, 0.06, 'triangle', 0);
+      else if (kind === 'special') {
+        playTone(620, 0.08, 'triangle', 0);
+        playTone(840, 0.12, 'triangle', 0.08);
+      } else if (kind === 'success') {
+        playTone(587.33, 0.1, 'sine', 0);
+        playTone(783.99, 0.1, 'sine', 0.09);
+        playTone(1046.5, 0.18, 'sine', 0.18);
+      } else if (kind === 'error') {
+        playTone(240, 0.14, 'sawtooth', 0);
+        playTone(180, 0.16, 'sawtooth', 0.12);
+      } else if (kind === 'win') {
+        playTone(523.25, 0.11, 'triangle', 0);
+        playTone(659.25, 0.11, 'triangle', 0.1);
+        playTone(783.99, 0.11, 'triangle', 0.2);
+        playTone(1046.5, 0.28, 'triangle', 0.3);
+      }
+    }
+
+    function toggleRulesBox() {
+      playSound('tap');
+      const box = document.getElementById('rulesBox');
+      if (box) {
+        box.classList.toggle('hidden');
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 เสียง: เปิด' : '🔇 เสียง: ปิด';
+      if (soundEnabled) playSound('tap');
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function setLobbyStatus(msg, isOk = false) {
+      const el = document.getElementById('lobbyStatus');
+      el.textContent = msg;
+      el.className = isOk ? 'status-msg ok' : 'status-msg';
+    }
+
+    function setGameStatus(msg, isOk = false) {
+      const el = document.getElementById('gameStatus');
+      el.textContent = msg;
+      el.className = isOk ? 'status-msg ok' : 'status-msg';
+    }
+
+    function renderQrCode(code) { return;
+      const qrEl = document.getElementById('qrContainer');
+      if (!code) {
+        qrEl.innerHTML = '';
+        return;
+      }
+      const payload = encodeURIComponent(code);
+      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&margin=4&data=${payload}`;
+      qrEl.innerHTML = `<img src="${qrUrl}" alt="QR รหัสห้อง ${code}" width="140" height="140" style="display:block; border-radius:4px;" />`;
+    }
+
+    function copyRoomCode() {
+      if (!currentRoomCode) return;
+      playSound('tap');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(currentRoomCode).then(() => {
+          setLobbyStatus('คัดลอกรหัสห้อง ' + currentRoomCode + ' แล้ว', true);
+        }).catch(() => {
+          setLobbyStatus('รหัสห้องคือ: ' + currentRoomCode, true);
+        });
+      } else {
+        setLobbyStatus('รหัสห้องคือ: ' + currentRoomCode, true);
+      }
+    }
+
+    function toggleQrScanner() { return;
+      playSound('tap');
+      if (qrScannerActive) {
+        
+      } else {
+        startQrScanner();
+      }
+    }
+
+    async function startQrScanner() { return;
+      const scannerBox = document.getElementById('scannerBox');
+      const statusEl = document.getElementById('scannerStatus');
+      const videoEl = document.getElementById('qrVideo');
+      scannerBox.classList.remove('hidden');
+      statusEl.textContent = 'กำลังขอสิทธิ์ใช้งานกล้อง...';
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = 'เบราว์เซอร์นี้ไม่รองรับการสแกน QR ผ่านกล้อง';
+        return;
+      }
+
+      try {
+        qrStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        videoEl.srcObject = qrStream;
+        await videoEl.play();
+        qrScannerActive = true;
+        statusEl.textContent = 'ส่องกล้องไปที่ QR Code ของห้อง';
+        scanQrFrame();
+      } catch (err) {
+        statusEl.textContent = 'ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตกล้องหรือกรอกรหัสห้อง';
+      }
+    }
+
+    function scanQrFrame() { return;
+      if (!qrScannerActive) return;
+      const videoEl = document.getElementById('qrVideo');
+      const canvasEl = document.getElementById('qrCanvas');
+      const statusEl = document.getElementById('scannerStatus');
+
+      if (videoEl.readyState === videoEl.HAVE_ENOUGH_DATA) {
+        canvasEl.width = videoEl.videoWidth;
+        canvasEl.height = videoEl.videoHeight;
+        const ctx = canvasEl.getContext('2d');
+        ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+        const imageData = ctx.getImageData(0, 0, canvasEl.width, canvasEl.height);
+
+        if (typeof jsQR === 'function') {
+          const code = jsQR(imageData.data, imageData.width, imageData.height, {
+            inversionAttempts: 'dontInvert'
+          });
+          if (code && code.data) {
+            const scannedText = code.data.trim().toUpperCase();
+            const match = scannedText.match(/[A-Z0-9]{4,6}/);
+            const roomCode = match ? match[0] : scannedText;
+            document.getElementById('joinCodeInput').value = roomCode;
+            statusEl.textContent = 'สแกนพบรหัสห้อง: ' + roomCode;
+            playSound('special');
+            
+            joinRoom();
+            return;
+          }
+        }
+      }
+      qrAnimFrame = requestAnimationFrame(scanQrFrame);
+    }
+
+    function stopQrScanner() { return;
+      qrScannerActive = false;
+      if (qrAnimFrame) {
+        cancelAnimationFrame(qrAnimFrame);
+        qrAnimFrame = null;
+      }
+      if (qrStream) {
+        qrStream.getTracks().forEach((t) => t.stop());
+        qrStream = null;
+      }
+      const videoEl = document.getElementById('qrVideo');
+      if (videoEl) {
+        videoEl.srcObject = null;
+      }
+      document.getElementById('scannerBox').classList.add('hidden');
+    }
+
+    function createRoom() {
+      playSound('tap');
+      const nameVal = document.getElementById('playerNameInput').value.trim();
+      if (!nameVal) {
+        playSound('error');
+        setLobbyStatus('กรุณากรอกชื่อผู้เล่นก่อน');
+        return;
+      }
+      const maxP = parseInt(document.getElementById('maxPlayersSelect').value, 10) || 4;
+      myName = nameVal;
+      isHost = true;
+      currentRoomCode = generateRoomCode();
+      myId = APP_PREFIX + currentRoomCode + '_host';
+
+      document.getElementById('createRoomBtn').disabled = true;
+      document.getElementById('joinRoomBtn').disabled = true;
+      setLobbyStatus('กำลังสร้างห้อง...', true);
+
+      peer = new Peer(myId);
+
+      peer.on('open', () => {
+        gameState = {
+          started: false,
+          maxPlayers: maxP,
+          round: 1,
+          target: 24,
+          direction: 1,
+          turnIndex: 0,
+          players: [
+            { id: myId, name: myName, score: 0, roundPoints: 0, hand: makeStarterHand() }
+          ],
+          history: [],
+          winner: null
+        };
+        document.getElementById('hostRoomBox').classList.remove('hidden');
+        document.getElementById('displayRoomCode').textContent = currentRoomCode;
+        
+        updateLobbyPlayersText();
+        setLobbyStatus('สร้างห้องสำเร็จ รอเพื่อนเข้าห้องหรือกดเริ่มเกม', true);
+      });
+
+      peer.on('connection', (conn) => {
+        handleIncomingConnection(conn);
+      });
+
+      peer.on('error', () => {
+        playSound('error');
+        document.getElementById('createRoomBtn').disabled = false;
+        document.getElementById('joinRoomBtn').disabled = false;
+        setLobbyStatus('สร้างห้องไม่สำเร็จ ลองกดใหม่อีกครั้ง');
+      });
+    }
+
+    function updateLobbyPlayersText() {
+      const el = document.getElementById('lobbyPlayersText');
+      if (!el) return;
+      const names = gameState.players.map((p) => p.name).join(', ');
+      el.textContent = `ผู้เล่นในห้อง (${gameState.players.length}/${gameState.maxPlayers}): ${names}`;
+      const startBtn = document.getElementById('startMatchBtn');
+      if (startBtn) {
+        startBtn.disabled = gameState.players.length < 2;
+      }
+    }
+
+    function hostStartMatch() {
+      if (!isHost || gameState.started) return;
+      if (gameState.players.length < 2) {
+        playSound('error');
+        setLobbyStatus('ต้องมีผู้เล่นอย่างน้อย 2 คนจึงจะเริ่มเกมได้');
+        return;
+      }
+      playSound('special');
+      startNewMatch();
+    }
+
+    function handleIncomingConnection(conn) {
+      conn.on('data', (msg) => {
+        if (!msg || typeof msg !== 'object') return;
+
+        if (msg.type === 'join') {
+          if (gameState.started) {
+            conn.send({ type: 'join_rejected', reason: 'เกมเริ่มไปแล้ว' });
+            return;
+          }
+          if (gameState.players.length >= gameState.maxPlayers) {
+            conn.send({ type: 'join_rejected', reason: `ห้องเต็มแล้ว (${gameState.maxPlayers}/${gameState.maxPlayers} คน)` });
+            return;
+          }
+          const exists = gameState.players.some((p) => p.id === msg.playerId);
+          if (!exists) {
+            gameState.players.push({
+              id: msg.playerId,
+              name: msg.playerName || 'ผู้เล่น',
+              score: 0,
+              roundPoints: 0,
+              hand: makeStarterHand()
+            });
+          }
+          clientConns.push({ peerId: msg.playerId, conn, name: msg.playerName || 'ผู้เล่น' });
+          playSound('special');
+          updateLobbyPlayersText();
+          broadcastState();
+          return;
+        }
+
+        if (msg.type === 'submit_equation') {
+          processEquationSubmission(msg.playerId, msg.tokens, msg.usedNumIndices || [], msg.usedOps || [], msg.usedWildCount || 0);
+        } else if (msg.type === 'draw_number') {
+          processDrawNumber(msg.playerId);
+        } else if (msg.type === 'draw_operator') {
+          processDrawOperator(msg.playerId);
+        } else if (msg.type === 'draw_special') {
+          processDrawSpecial(msg.playerId);
+        } else if (msg.type === 'use_special') {
+          processUseSpecialCard(msg.playerId, msg.cardIndex, msg.wildChoice);
+        } else if (msg.type === 'end_turn') {
+          processEndTurn(msg.playerId);
+        } else if (msg.type === 'play_again') {
+          startNewMatch();
+        }
+      });
+
+      conn.on('close', () => {
+        clientConns = clientConns.filter((c) => c.conn !== conn);
+      });
+    }
+
+    function joinRoom() {
+      playSound('tap');
+      const nameVal = document.getElementById('playerNameInput').value.trim();
+      const codeVal = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+      if (!nameVal) {
+        playSound('error');
+        setLobbyStatus('กรุณากรอกชื่อผู้เล่นก่อน');
+        return;
+      }
+      if (!codeVal) {
+        playSound('error');
+        setLobbyStatus('กรุณากรอกรหัสห้อง');
+        return;
+      }
+
+      myName = nameVal;
+      isHost = false;
+      currentRoomCode = codeVal;
+      myId = APP_PREFIX + codeVal + '_' + Math.random().toString(36).slice(2, 7);
+
+      document.getElementById('createRoomBtn').disabled = true;
+      document.getElementById('joinRoomBtn').disabled = true;
+      setLobbyStatus('กำลังเชื่อมต่อกับห้อง...', true);
+
+      peer = new Peer(myId);
+
+      peer.on('open', () => {
+        const hostPeerId = APP_PREFIX + codeVal + '_host';
+        hostConn = peer.connect(hostPeerId);
+
+        hostConn.on('open', () => {
+          hostConn.send({
+            type: 'join',
+            playerId: myId,
+            playerName: myName
+          });
+          setLobbyStatus('เชื่อมต่อห้องแล้ว รอเริ่มเกม...', true);
+        });
+
+        hostConn.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'join_rejected') {
+            playSound('error');
+            setLobbyStatus(msg.reason || 'เข้าห้องไม่ได้');
+            document.getElementById('createRoomBtn').disabled = false;
+            document.getElementById('joinRoomBtn').disabled = false;
+            return;
+          }
+          if (msg.type === 'state') {
+            gameState = msg.state;
+            if (Array.isArray(msg.roundNumbers) && msg.roundNumbers.length > 0) {
+              localNumbers = msg.roundNumbers.slice();
+            }
+            if (Array.isArray(msg.roundOperators) && msg.roundOperators.length > 0) {
+              availableOperators = msg.roundOperators.slice();
+            }
+            if (gameState.started) {
+              enterGameView();
+            } else {
+              const names = gameState.players.map((p) => p.name).join(', ');
+              setLobbyStatus(`อยู่ในห้อง (${gameState.players.length}/${gameState.maxPlayers}): ${names} — รอหัวหน้าห้องเริ่มเกม`, true);
+            }
+          }
+        });
+
+        hostConn.on('close', () => {
+          setGameStatus('การเชื่อมต่อกับหัวหน้าห้องขาดหาย');
+        });
+      });
+
+      peer.on('error', () => {
+        playSound('error');
+        document.getElementById('createRoomBtn').disabled = false;
+        document.getElementById('joinRoomBtn').disabled = false;
+        setLobbyStatus('ไม่พบห้องนี้หรือเชื่อมต่อไม่ได้');
+      });
+    }
+
+    function generateRoundProblem() {
+      const ops = ['+', '-', '*', '/'];
+      for (let attempt = 0; attempt < 80; attempt++) {
+        const a = Math.floor(Math.random() * 9) + 1;
+        const b = Math.floor(Math.random() * 9) + 1;
+        const op = ops[Math.floor(Math.random() * ops.length)];
+        let c = null;
+        if (op === '+') c = a + b;
+        else if (op === '-') c = a - b;
+        else if (op === '*') c = a * b;
+        else if (op === '/' && a % b === 0) c = a / b;
+
+        if (c !== null && Number.isInteger(c) && c >= 1 && c <= 9) {
+          const extra = Math.floor(Math.random() * 9) + 1;
+          const nums = [a, b, c, extra].sort(() => Math.random() - 0.5);
+          return { nums, target: 0 };
+        }
+      }
+      return { nums: [2, 3, 5, 8], target: 0 };
+    }
+
+    function startNewMatch() {
+      if (!isHost) return;
+      const problem = generateRoundProblem();
+      gameState.started = true;
+      gameState.round = 1;
+      gameState.target = problem.target;
+      gameState.direction = 1;
+      gameState.turnIndex = 0;
+      gameState.drawnThisTurn = {};
+      gameState.winner = null;
+      gameState.history = [];
+      gameState.players.forEach((p) => {
+        p.score = 0;
+        p.roundPoints = 0;
+        p.hand = makeStarterHand();
+      });
+      playerBoards = {};
+      gameState.players.forEach((p, idx) => {
+        const pProb = idx === 0 ? problem : generateRoundProblem();
+        playerBoards[p.id] = {
+          nums: pProb.nums.slice(),
+          ops: ['+', '-', '*', '/']
+        };
+      });
+      syncMyBoardFromMap(playerBoards);
+      broadcastState();
+      enterGameView();
+    }
+
+    let availableOperators = ['+', '-', '*', '/'];
+    let playerBoards = {}; // { [playerId]: { nums: [...], ops: [...] } }
+
+    function ensurePlayerBoard(playerId, fallbackNums = null) {
+      if (!playerBoards[playerId]) {
+        const baseNums = Array.isArray(fallbackNums) && fallbackNums.length > 0
+          ? fallbackNums.slice()
+          : [
+              Math.floor(Math.random() * 9) + 1,
+              Math.floor(Math.random() * 9) + 1,
+              Math.floor(Math.random() * 9) + 1,
+              Math.floor(Math.random() * 9) + 1
+            ];
+        playerBoards[playerId] = {
+          nums: baseNums,
+          ops: ['+', '-', '*', '/']
+        };
+      }
+      return playerBoards[playerId];
+    }
+
+    function syncMyBoardFromMap(mapObj) {
+      if (!mapObj || !myId || !mapObj[myId]) return;
+      if (Array.isArray(mapObj[myId].nums)) {
+        localNumbers = mapObj[myId].nums.slice();
+      }
+      if (Array.isArray(mapObj[myId].ops)) {
+        availableOperators = mapObj[myId].ops.slice();
+      }
+    }
+
+    function broadcastState() {
+      if (!isHost) return;
+      if (isLocal2Mode) {
+        syncActiveLocal2Board();
+        renderGame();
+        return;
+      }
+      gameState.players.forEach((p) => {
+        ensurePlayerBoard(p.id, localNumbers);
+      });
+      syncMyBoardFromMap(playerBoards);
+      clientConns.forEach((c) => {
+        try {
+          if (c.conn && c.conn.open) {
+            const pBoard = ensurePlayerBoard(c.peerId, localNumbers);
+            c.conn.send({
+              type: 'state',
+              state: gameState,
+              roundNumbers: pBoard.nums.slice(),
+              roundOperators: pBoard.ops.slice()
+            });
+          }
+        } catch (e) {}
+      });
+      renderGame();
+    }
+
+    function getNextPlayerIndex(fromIdx, steps = 1) {
+      const len = gameState.players.length;
+      if (!len) return 0;
+      const raw = (fromIdx + gameState.direction * steps) % len;
+      return (raw + len) % len;
+    }
+
+    function advanceTurn(steps = 1) {
+      gameState.drawnThisTurn = {};
+      gameState.turnIndex = getNextPlayerIndex(gameState.turnIndex, steps);
+      if (isLocal2Mode) {
+        equationTokens = [];
+        usedIndices = [];
+        usedOpIndices = [];
+        selectedHandIndex = null;
+        pendingWildRole = null;
+        const pickerBox = document.getElementById('wildPickerBox');
+        if (pickerBox) pickerBox.classList.add('hidden');
+      }
+    }
+
+    function hasDrawnThisTurn(playerId) {
+      return !!(gameState.drawnThisTurn && gameState.drawnThisTurn[playerId]);
+    }
+
+    function enterGameView() {
+      
+      document.getElementById('lobbyView').classList.add('hidden');
+      document.getElementById('gameView').classList.remove('hidden');
+      document.getElementById('leaveBtn').classList.remove('hidden');
+      if (!localNumbers || localNumbers.length === 0) {
+        localNumbers = [2, 4, 6, 8];
+      }
+      clearEquation();
+      selectedHandIndex = null;
+      pendingWildRole = null;
+      renderGame();
+    }
+
+    function leaveGame() {
+      playSound('tap');
+      
+      if (peer) {
+        try { peer.destroy(); } catch (e) {}
+        peer = null;
+      }
+      hostConn = null;
+      clientConns = [];
+      isLocal2Mode = false;
+      isHost = false;
+      currentRoomCode = '';
+      gameState.started = false;
+      document.getElementById('createRoomBtn').disabled = false;
+      document.getElementById('joinRoomBtn').disabled = false;
+      document.getElementById('hostRoomBox').classList.add('hidden');
+      document.getElementById('gameView').classList.add('hidden');
+      document.getElementById('leaveBtn').classList.add('hidden');
+      document.getElementById('lobbyView').classList.remove('hidden');
+      setLobbyStatus('');
+    }
+
+    function getMyPlayer() {
+      return gameState.players.find((p) => p.id === myId) || null;
+    }
+
+    function isMyTurn() {
+      if (!gameState.started || gameState.winner) return false;
+      const current = gameState.players[gameState.turnIndex];
+      return current && current.id === myId;
+    }
+
+    function getWildTokenValue(role) {
+      if (role === '+') return '+';
+      if (role === '-') return '-';
+      if (role === '*') return '*';
+      if (role === '/') return '/';
+      if (role === '=') return '=';
+      return String(selectedWildNumber || 6);
+    }
+
+    function getWildTokenDisplay(role) {
+      if (role === '*') return '★(×)';
+      if (role === '/') return '★(÷)';
+      if (role === '+') return '★(+)';
+      if (role === '-') return '★(-)';
+      if (role === '=') return '★(=)';
+      return `★(${selectedWildNumber || 6})`;
+    }
+
+    function evaluateTokens(tokens) {
+      if (!tokens || tokens.length < 3) return { ok: false, validEq: false, reason: 'สมการสั้นเกินไป' };
+      const first = tokens[0];
+      const last = tokens[tokens.length - 1];
+      if (first.type === 'op' || last.type === 'op') {
+        return { ok: false, validEq: false, reason: 'สมการต้องขึ้นต้นและลงท้ายด้วยตัวเลข' };
+      }
+      const rawExpr = tokens.map((t) => t.value).join(' ');
+      if (!/^[0-9+\-*/=.\s]+$/.test(rawExpr)) {
+        return { ok: false, validEq: false, reason: 'รูปแบบสมการไม่ถูกต้อง' };
+      }
+      const sides = rawExpr.split('=').map((s) => s.trim());
+      if (sides.length < 2) {
+        return { ok: false, validEq: false, reason: 'ต้องมีเครื่องหมาย = ในสมการ' };
+      }
+      if (sides.some((s) => !s || /^[+\-*/]|[+\-*/]$/.test(s))) {
+        return { ok: false, validEq: false, reason: 'แต่ละฝั่งของ = ต้องเป็นนิพจน์ที่สมบูรณ์' };
+      }
+      const values = [];
+      for (const side of sides) {
+        try {
+          const val = Function('"use strict"; return (' + side + ');')();
+          if (typeof val !== 'number' || !Number.isFinite(val)) {
+            return { ok: false, validEq: false, reason: 'คำนวณค่าไม่ได้ (เช่น หารด้วย 0)' };
+          }
+          values.push(Math.round(val * 10000) / 10000);
+        } catch (e) {
+          return { ok: false, validEq: false, reason: 'สมการไม่ถูกต้อง' };
+        }
+      }
+      const isEqual = values.every((v) => Math.abs(v - values[0]) < 1e-6);
+      return {
+        ok: true,
+        validEq: isEqual,
+        sidesText: values.map((v) => Math.round(v * 1000) / 1000).join(' = '),
+        reason: isEqual ? 'สมการถูกต้อง!' : `ทั้งสองฝั่งไม่เท่ากัน (${values.map((v) => Math.round(v * 1000) / 1000).join(' ≠ ')})`
+      };
+    }
+
+    function addNumber(idx) {
+      if (!isMyTurn()) {
+        playSound('error');
+        setGameStatus('ยังไม่ถึงตาของคุณ');
+        return;
+      }
+      if (usedIndices.includes(idx)) return;
+      const last = equationTokens[equationTokens.length - 1];
+      if (last && last.type === 'num') {
+        playSound('error');
+        setGameStatus('ต้องใส่เครื่องหมายคั่นระหว่างตัวเลข');
+        return;
+      }
+      playSound('tap');
+      usedIndices.push(idx);
+      equationTokens.push({ type: 'num', value: String(localNumbers[idx]), numIdx: idx });
+      setGameStatus('');
+      renderEquationArea();
+    }
+    function addOperator(op, opIdx = null) {
+      if (!isMyTurn()) {
+        playSound('error');
+        setGameStatus('ยังไม่ถึงตาของคุณ');
+        return;
+      }
+      if (typeof opIdx === 'number' && usedOpIndices.includes(opIdx)) return;
+      if (equationTokens.length === 0) {
+        playSound('error');
+        setGameStatus('เริ่มต้นด้วยตัวเลขก่อน');
+        return;
+      }
+      const last = equationTokens[equationTokens.length - 1];
+      if (last.type === 'op') {
+        playSound('error');
+        setGameStatus('ห้ามใส่เครื่องหมายซ้ำติดกัน');
+        return;
+      }
+      playSound('tap');
+      if (typeof opIdx === 'number') {
+        usedOpIndices.push(opIdx);
+      }
+      equationTokens.push({ type: 'op', value: op, opIdx });
+      setGameStatus('');
+      renderEquationArea();
+    }
+
+    function backspaceToken() {
+      if (!isMyTurn() || equationTokens.length === 0) return;
+      playSound('tap');
+      const popped = equationTokens.pop();
+      if (popped.type === 'num' && typeof popped.numIdx === 'number') {
+        usedIndices = usedIndices.filter((i) => i !== popped.numIdx);
+      } else if (popped.type === 'op' && typeof popped.opIdx === 'number') {
+        usedOpIndices = usedOpIndices.filter((i) => i !== popped.opIdx);
+      }
+      setGameStatus('');
+      renderEquationArea();
+    }
+
+    function clearEquation() {
+      equationTokens = [];
+      usedIndices = [];
+      usedOpIndices = [];
+      setGameStatus('');
+      renderEquationArea();
+    }
+
+    function selectHandCard(idx) {
+      if (!isMyTurn()) {
+        playSound('error');
+        setGameStatus('ใช้การ์ดพิเศษได้เฉพาะในเทิร์นของคุณ');
+        return;
+      }
+      playSound('tap');
+      selectedHandIndex = selectedHandIndex === idx ? null : idx;
+      const me = getMyPlayer();
+      const cardType = me && me.hand ? me.hand[selectedHandIndex] : null;
+      const pickerBox = document.getElementById('wildPickerBox');
+      if (cardType === 'WILD') {
+        pickerBox.classList.remove('hidden');
+        if (!pendingWildRole) {
+          chooseWildRole('+');
+        }
+      } else {
+        pickerBox.classList.add('hidden');
+      }
+      renderHandArea();
+    }
+
+    let selectedWildNumber = 6;
+
+    function renderWildNumberSubPicker() {
+      const sub = document.getElementById('wildNumSubPicker');
+      const wrap = document.getElementById('wildNumButtons');
+      if (!sub || !wrap) return;
+      if (pendingWildRole !== 'ANY_NUM') {
+        sub.classList.add('hidden');
+        return;
+      }
+      sub.classList.remove('hidden');
+      wrap.innerHTML = '';
+      for (let n = 1; n <= 9; n++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = String(n);
+        b.style.padding = '5px 0';
+        b.style.fontSize = '11px';
+        b.style.fontWeight = '800';
+        b.style.borderRadius = '5px';
+        b.style.border = '1px solid #9333ea';
+        b.style.cursor = 'pointer';
+        b.style.background = selectedWildNumber === n ? '#9333ea' : '#ffffff';
+        b.style.color = selectedWildNumber === n ? '#ffffff' : '#581c87';
+        b.onclick = () => {
+          playSound('tap');
+          selectedWildNumber = n;
+          renderWildNumberSubPicker();
+          setGameStatus(`ตั้งค่า Wild เป็นเลข ${n} แล้ว กด "ใช้การ์ดที่เลือก" เพื่อลงสมการ`, true);
+        };
+        wrap.appendChild(b);
+      }
+    }
+
+    function chooseWildRole(role) {
+      playSound('tap');
+      pendingWildRole = role;
+      document.querySelectorAll('.wild-opt').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-wild') === role);
+      });
+      renderWildNumberSubPicker();
+      if (role === 'ANY_NUM') {
+        setGameStatus(`เลือกเลข 1–9 (ปัจจุบัน: ${selectedWildNumber}) แล้วกด "ใช้การ์ดที่เลือก"`, true);
+      } else {
+        const sym = role.replace('*', '×').replace('/', '÷');
+        setGameStatus(`เลือกเครื่องหมาย ${sym} แล้วกด "ใช้การ์ดที่เลือก"`, true);
+      }
+    }
+
+    function drawNumberCard() {
+      if (!isMyTurn()) {
+        playSound('error');
+        setGameStatus('จั่วการ์ดตัวเลขได้เฉพาะในเทิร์นของคุณ');
+        return;
+      }
+      if (hasDrawnThisTurn(myId)) {
+        playSound('error');
+        setGameStatus('เทิร์นนี้จั่วได้แค่ 1 ใบแล้ว');
+        return;
+      }
+      if (localNumbers.length >= 8) {
+        playSound('error');
+        setGameStatus('การ์ดตัวเลขบนกระดานครบ 8 ใบแล้ว');
+        return;
+      }
+      playSound('tap');
+      if (isHost) {
+        processDrawNumber(myId);
+      } else if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'draw_number', playerId: myId });
+      }
+    }
+
+    function processDrawNumber(playerId) {
+      if (!isHost || !gameState.started || gameState.winner) return;
+      const current = gameState.players[gameState.turnIndex];
+      if (!current || current.id !== playerId) return;
+      if (hasDrawnThisTurn(playerId)) return;
+      const board = ensurePlayerBoard(playerId, localNumbers);
+      if (board.nums.length >= 8) return;
+      const n = Math.floor(Math.random() * 9) + 1;
+      board.nums.push(n);
+      gameState.drawnThisTurn = gameState.drawnThisTurn || {};
+      gameState.drawnThisTurn[playerId] = true;
+      gameState.history.unshift(`${current.name} จั่วการ์ดตัวเลข (${n})`);
+      broadcastState();
+    }
+
+    function drawOperatorCard() {
+      if (!isMyTurn()) {
+        playSound('error');
+        setGameStatus('จั่วการ์ดเครื่องหมายได้เฉพาะในเทิร์นของคุณ');
+        return;
+      }
+      if (hasDrawnThisTurn(myId)) {
+        playSound('error');
+        setGameStatus('เทิร์นนี้จั่วได้แค่ 1 ใบแล้ว');
+        return;
+      }
+      if (availableOperators.length >= 8) {
+        playSound('error');
+        setGameStatus('การ์ดเครื่องหมายเต็ม 8 ใบแล้ว');
+        return;
+      }
+      playSound('tap');
+      if (isHost) {
+        processDrawOperator(myId);
+      } else if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'draw_operator', playerId: myId });
+      }
+    }
+
+    function processDrawOperator(playerId) {
+      if (!isHost || !gameState.started || gameState.winner) return;
+      const current = gameState.players[gameState.turnIndex];
+      if (!current || current.id !== playerId) return;
+      if (hasDrawnThisTurn(playerId)) return;
+      const board = ensurePlayerBoard(playerId, localNumbers);
+      if (board.ops.length >= 8) return;
+      const pool = ['+', '-', '*', '/'];
+      const op = pool[Math.floor(Math.random() * pool.length)];
+      board.ops.push(op);
+      gameState.drawnThisTurn = gameState.drawnThisTurn || {};
+      gameState.drawnThisTurn[playerId] = true;
+      gameState.history.unshift(`${current.name} จั่วการ์ดเครื่องหมาย (${op.replace('*', '×').replace('/', '÷')})`);
+      broadcastState();
+    }
+
+    function drawSpecialCard() {
+      if (!isMyTurn()) {
+        playSound('error');
+        setGameStatus('จั่วการ์ดพิเศษได้เฉพาะในเทิร์นของคุณ');
+        return;
+      }
+      if (hasDrawnThisTurn(myId)) {
+        playSound('error');
+        setGameStatus('เทิร์นนี้จั่วได้แค่ 1 ใบแล้ว');
+        return;
+      }
+      const me = getMyPlayer();
+      if (!me) return;
+      if ((me.hand || []).length >= MAX_HAND_SIZE) {
+        playSound('error');
+        setGameStatus(`การ์ดในมือเต็มแล้ว (สูงสุด ${MAX_HAND_SIZE} ใบ)`);
+        return;
+      }
+      playSound('special');
+      if (isHost) {
+        processDrawSpecial(myId);
+      } else if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'draw_special', playerId: myId });
+      }
+    }
+
+    function processDrawSpecial(playerId) {
+      if (!isHost || !gameState.started || gameState.winner) return;
+      const current = gameState.players[gameState.turnIndex];
+      if (!current || current.id !== playerId) return;
+      if (!Array.isArray(current.hand)) current.hand = [];
+      if (current.hand.length >= MAX_HAND_SIZE) return;
+
+      const newCard = randomSpecialCard();
+      current.hand.push(newCard);
+      gameState.drawnThisTurn = gameState.drawnThisTurn || {};
+      gameState.drawnThisTurn[playerId] = true;
+      gameState.history.unshift(`${current.name} จั่วการ์ดพิเศษ (${SPECIAL_META[newCard].label})`);
+      advanceTurn(1);
+      broadcastState();
+    }
+
+    function useSelectedSpecialCard() {
+      if (!isMyTurn()) {
+        playSound('error');
+        setGameStatus('ยังไม่ถึงตาของคุณ');
+        return;
+      }
+      const me = getMyPlayer();
+      if (!me || selectedHandIndex === null || !me.hand || !me.hand[selectedHandIndex]) {
+        playSound('error');
+        setGameStatus('กรุณาเลือกการ์ดพิเศษในมือ 1 ใบ');
+        return;
+      }
+      const cardType = me.hand[selectedHandIndex];
+
+      // การ์ด "การ์ดอะไรก็ได้" สามารถแทรกเป็นโทเค็นลงในสมการที่กำลังแต่งได้ทันที
+      if (cardType === 'WILD') {
+        const role = pendingWildRole || '+';
+        const isOp = ['+', '-', '*', '/', '='].includes(role);
+        if (isOp) {
+          if (equationTokens.length === 0) {
+            playSound('error');
+            setGameStatus('เริ่มต้นสมการด้วยตัวเลขก่อน');
+            return;
+          }
+          if (equationTokens[equationTokens.length - 1].type === 'op') {
+            playSound('error');
+            setGameStatus('ห้ามใส่เครื่องหมายซ้ำติดกัน');
+            return;
+          }
+        } else {
+          if (equationTokens.length > 0 && equationTokens[equationTokens.length - 1].type === 'num') {
+            playSound('error');
+            setGameStatus('ต้องใส่เครื่องหมายคั่นระหว่างตัวเลข');
+            return;
+          }
+        }
+        playSound('special');
+        equationTokens.push({
+          type: isOp ? 'op' : 'num',
+          value: getWildTokenValue(role),
+          isWild: true,
+          wildRole: role,
+          handCardIndex: selectedHandIndex
+        });
+        selectedHandIndex = null;
+        document.getElementById('wildPickerBox').classList.add('hidden');
+        setGameStatus('ใส่การ์ด Wild ลงสมการแล้ว (หากกดล้างทั้งหมด การ์ดจะกลับคืนสู่มือ)', true);
+        renderEquationArea();
+        renderHandArea();
+        return;
+      }
+
+      playSound('special');
+      if (isHost) {
+        processUseSpecialCard(myId, selectedHandIndex, null);
+      } else if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'use_special', playerId: myId, cardIndex: selectedHandIndex, wildChoice: null });
+      }
+      selectedHandIndex = null;
+    }
+
+    function consumeWildFromHand(playerId, cardIndex) {
+      const p = gameState.players.find((pl) => pl.id === playerId);
+      if (!p || !Array.isArray(p.hand) || !p.hand[cardIndex]) return;
+      p.hand.splice(cardIndex, 1);
+      gameState.history.unshift(`${p.name} ใช้การ์ด "อะไรก็ได้" ในสมการ`);
+      broadcastState();
+    }
+
+    function checkMatchWinner() {
+      const top = gameState.players.reduce((best, p) => (!best || p.score > best.score ? p : best), null);
+      if (top && top.score >= 10) {
+        gameState.winner = top.name;
+        playSound('win');
+        return true;
+      }
+      if (gameState.round > MAX_ROUNDS) {
+        gameState.winner = top ? top.name : 'ไม่มีผู้ชนะ';
+        playSound('win');
+        return true;
+      }
+      return false;
+    }
+
+    function processUseSpecialCard(playerId, cardIndex, wildChoice) {
+      if (!isHost || !gameState.started || gameState.winner) return;
+      const current = gameState.players[gameState.turnIndex];
+      if (!current || current.id !== playerId) return;
+      if (!Array.isArray(current.hand) || cardIndex < 0 || cardIndex >= current.hand.length) return;
+
+      const card = current.hand[cardIndex];
+      current.hand.splice(cardIndex, 1);
+
+      if (card === 'PLUS2') {
+        current.score += 2;
+        gameState.history.unshift(`${current.name} ใช้การ์ด +2 คะแนน (คะแนนรวม ${current.score})`);
+        advanceTurn(1);
+      } else if (card === 'PLUS4') {
+        current.score += 4;
+        gameState.history.unshift(`${current.name} ใช้การ์ด +4 คะแนน (คะแนนรวม ${current.score})`);
+        advanceTurn(1);
+      } else if (card === 'REVERSE') {
+        gameState.direction = gameState.direction * -1;
+        const dirText = gameState.direction === 1 ? 'ตามเข็ม ↻' : 'ทวนเข็ม ↺';
+        gameState.history.unshift(`${current.name} ใช้การ์ดย้อนกลับ → ${dirText}`);
+        if (gameState.players.length === 2) {
+          // ในเกม 2 คน การ์ดย้อนกลับให้ผู้เล่นคนเดิมได้เล่นต่อ
+        } else {
+          advanceTurn(1);
+        }
+      } else if (card === 'BLOCK') {
+        const skippedIdx = getNextPlayerIndex(gameState.turnIndex, 1);
+        const skippedPlayer = gameState.players[skippedIdx];
+        gameState.history.unshift(`${current.name} ใช้การ์ดบล็อค ข้ามเทิร์นของ ${skippedPlayer ? skippedPlayer.name : 'ผู้เล่นถัดไป'}`);
+        advanceTurn(2);
+      } else if (card === 'WILD') {
+        gameState.history.unshift(`${current.name} ใช้การ์ด "อะไรก็ได้" (${wildChoice || '+'})`);
+      }
+
+      checkMatchWinner();
+      broadcastState();
+    }
+
+    function submitEquation() {
+      if (!isMyTurn()) {
+        playSound('error');
+        setGameStatus('ยังไม่ถึงตาของคุณ');
+        return;
+      }
+      const calc = evaluateTokens(equationTokens);
+      if (!calc.ok || !calc.validEq) {
+        playSound('error');
+        setGameStatus(calc.reason || 'สมการยังไม่ถูกต้อง');
+        return;
+      }
+
+      const usedNumIndices = equationTokens
+        .filter((t) => t.type === 'num' && !t.isWild && typeof t.numIdx === 'number')
+        .map((t) => t.numIdx);
+
+      const usedOps = equationTokens
+        .filter((t) => t.type === 'op' && !t.isWild && typeof t.opIdx === 'number')
+        .map((t) => t.opIdx);
+
+      const usedWildCount = equationTokens.filter((t) => t.isWild).length;
+
+      const exprText = equationTokens
+        .map((t) => (t.isWild ? getWildTokenDisplay(t.wildRole) : t.value.replace('*', '×').replace('/', '÷')))
+        .join(' ');
+
+      playSound('success');
+      if (isHost) {
+        processEquationSubmission(myId, exprText, usedNumIndices, usedOps, usedWildCount);
+      } else if (hostConn && hostConn.open) {
+        hostConn.send({
+          type: 'submit_equation',
+          playerId: myId,
+          tokens: exprText,
+          usedNumIndices,
+          usedOps,
+          usedWildCount
+        });
+      }
+      clearEquation();
+    }
+
+    function consumeUsedCardsAfterSubmit(playerId, usedNumIndices = [], usedOps = []) {
+      const board = ensurePlayerBoard(playerId, localNumbers);
+      const numSet = new Set(usedNumIndices || []);
+      board.nums = board.nums.filter((_, idx) => !numSet.has(idx));
+
+      const opIndexSet = new Set(usedOps || []);
+      board.ops = board.ops.filter((op) => op !== '=').filter((_, idx) => !opIndexSet.has(idx));
+    }
+
+    function processEquationSubmission(playerId, exprText, usedNumIndices = [], usedOps = [], usedWildCount = 0) {
+      if (!isHost || !gameState.started || gameState.winner) return;
+      const current = gameState.players[gameState.turnIndex];
+      if (!current || current.id !== playerId) return;
+
+      consumeUsedCardsAfterSubmit(playerId, usedNumIndices, usedOps);
+      if (usedWildCount > 0 && Array.isArray(current.hand)) {
+        for (let w = 0; w < usedWildCount; w++) {
+          const wIdx = current.hand.indexOf('WILD');
+          if (wIdx !== -1) current.hand.splice(wIdx, 1);
+        }
+      }
+
+      current.score += 1;
+      current.roundPoints += 1;
+      gameState.history.unshift(`${current.name}: ${exprText} ✓ (+1)`);
+
+      if (!checkMatchWinner()) {
+        gameState.round += 1;
+        if (gameState.round > MAX_ROUNDS) {
+          checkMatchWinner();
+        } else {
+          advanceTurn(1);
+        }
+      }
+      broadcastState();
+    }
+
+    function endMyTurn() {
+      if (!isMyTurn()) {
+        playSound('error');
+        setGameStatus('ยังไม่ถึงตาของคุณ');
+        return;
+      }
+      playSound('tap');
+      clearEquation();
+      selectedHandIndex = null;
+      const pickerBox = document.getElementById('wildPickerBox');
+      if (pickerBox) pickerBox.classList.add('hidden');
+      if (isHost) {
+        processEndTurn(myId);
+      } else if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'end_turn', playerId: myId });
+      }
+    }
+
+    function processEndTurn(playerId) {
+      if (!isHost || !gameState.started || gameState.winner) return;
+      const current = gameState.players[gameState.turnIndex];
+      if (!current || current.id !== playerId) return;
+      gameState.history.unshift(`${current.name} จบเทิร์น`);
+      advanceTurn(1);
+      broadcastState();
+    }
+
+    function requestPlayAgain() {
+      playSound('tap');
+      if (isHost) {
+        startNewMatch();
+      } else if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'play_again' });
+      }
+    }
+
+    function getPlayerCardOffset() {
+      if (isLocal2Mode) return gameState.turnIndex || 0;
+      const pIdx = gameState.players.findIndex((p) => p.id === myId);
+      return pIdx >= 0 ? pIdx : 0;
+    }
+
+    function getNumberCardColor(n, idx) {
+      const offset = getPlayerCardOffset();
+      const seed = (Number(n) || 0) + (Number(idx) || 0) + offset * 2;
+      return REGULAR_COLORS[Math.abs(seed) % REGULAR_COLORS.length];
+    }
+
+    function renderEquationArea() {
+      const eqBox = document.getElementById('equationBox');
+      eqBox.innerHTML = '';
+      if (equationTokens.length === 0) {
+        eqBox.innerHTML = '<span style="color:#94a3b8; font-size:12px;">กดการ์ดตัวเลขและเครื่องหมายเพื่อสร้างสมการ</span>';
+      } else {
+        equationTokens.forEach((t) => {
+          const cardDiv = document.createElement('div');
+          let sym = t.value.replace('*', '×').replace('/', '÷');
+          let bg = t.type === 'num'
+            ? getNumberCardColor(t.value, typeof t.numIdx === 'number' ? t.numIdx : 0)
+            : 'card-bg-op';
+          let isWild = false;
+          if (t.isWild) {
+            sym = t.wildRole === 'ANY_NUM' ? String(selectedWildNumber || 6) : t.wildRole.replace('*', '×').replace('/', '÷');
+            bg = 'card-bg-wild';
+            isWild = true;
+          }
+          cardDiv.className = `game-card mini-token ${bg}`;
+          cardDiv.innerHTML = buildCardInnerHtml(sym, bg, isWild);
+          eqBox.appendChild(cardDiv);
+        });
+      }
+
+      const calc = evaluateTokens(equationTokens);
+      const previewEl = document.getElementById('calcPreview');
+      if (equationTokens.length === 0) {
+        previewEl.textContent = 'สถานะ: -';
+      } else if (calc.ok) {
+        previewEl.textContent = calc.validEq ? `✓ ${calc.sidesText}` : `✗ ${calc.reason}`;
+        previewEl.style.color = calc.validEq ? '#15803d' : '#b91c1c';
+      } else {
+        previewEl.textContent = calc.reason || 'กำลังวางสมการ...';
+        previewEl.style.color = '#475569';
+      }
+
+      const numPad = document.getElementById('numPad');
+      numPad.innerHTML = '';
+      localNumbers.forEach((n, idx) => {
+        const btn = document.createElement('button');
+        const isUsed = usedIndices.includes(idx);
+        const bg = getNumberCardColor(n, idx);
+        btn.className = `game-card ${bg}` + (isUsed ? ' used' : '');
+        btn.disabled = isUsed || !isMyTurn();
+        btn.innerHTML = buildCardInnerHtml(n, bg, false);
+        btn.onclick = () => addNumber(idx);
+        numPad.appendChild(btn);
+      });
+
+      const opRow = document.getElementById('opRow');
+      opRow.innerHTML = '';
+      const sideOpStyle = getPlayerCardOffset() % 2 === 1 ? 'card-bg-crimson' : 'card-bg-op';
+
+      // ปุ่มเครื่องหมายเท่ากับ (=) แบบถาวร ไม่หายไปเมื่อส่งสมการ
+      const eqBtn = document.createElement('button');
+      eqBtn.type = 'button';
+      eqBtn.className = `game-card op-btn card-bg-yellow`;
+      eqBtn.disabled = !isMyTurn();
+      eqBtn.title = 'เครื่องหมายเท่ากับ (ใช้ได้ถาวร)';
+      eqBtn.innerHTML = buildCardInnerHtml('=', 'card-bg-yellow', false);
+      eqBtn.onclick = () => addOperator('=', null);
+      opRow.appendChild(eqBtn);
+
+      (availableOperators || ['+', '-', '*', '/']).filter((op) => op !== '=').forEach((op, idx) => {
+        const sym = op.replace('*', '×').replace('/', '÷');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isOpUsed = usedOpIndices.includes(idx);
+        btn.className = `game-card op-btn ${sideOpStyle}` + (isOpUsed ? ' used' : '');
+        btn.disabled = isOpUsed || !isMyTurn();
+        btn.innerHTML = buildCardInnerHtml(sym, 'card-bg-op', false);
+        btn.onclick = () => addOperator(op, idx);
+        opRow.appendChild(btn);
+      });
+
+      const alreadyDrawn = hasDrawnThisTurn(myId);
+      const drawNumBtn = document.getElementById('drawNumCardBtn');
+      const drawOpBtn = document.getElementById('drawOpCardBtn');
+      if (drawNumBtn) drawNumBtn.disabled = !isMyTurn() || alreadyDrawn || localNumbers.length >= 8;
+      if (drawOpBtn) drawOpBtn.disabled = !isMyTurn() || alreadyDrawn || (availableOperators || []).length >= 8;
+
+      document.getElementById('submitEqBtn').disabled = !isMyTurn() || equationTokens.length === 0;
+      const endTurnBtn = document.getElementById('endTurnBtn');
+      if (endTurnBtn) endTurnBtn.disabled = !isMyTurn();
+    }
+
+    function renderHandArea() {
+      const me = getMyPlayer();
+      const hand = (me && Array.isArray(me.hand)) ? me.hand : [];
+      document.getElementById('handCountLabel').textContent = hand.length;
+
+      const handGrid = document.getElementById('handGrid');
+      handGrid.innerHTML = '';
+
+      if (hand.length === 0) {
+        handGrid.innerHTML = '<div style="grid-column: 1 / -1; font-size:11px; color:#94a3b8; padding:4px 0;">ยังไม่มีการ์ดพิเศษในมือ</div>';
+      } else {
+        const usedWildHandIdx = new Set(
+          equationTokens
+            .filter((t) => t.isWild && typeof t.handCardIndex === 'number')
+            .map((t) => t.handCardIndex)
+        );
+        hand.forEach((cardType, idx) => {
+          const meta = SPECIAL_META[cardType] || { label: cardType, badge: '?', bg: 'card-bg-special', isWild: false };
+          const btn = document.createElement('button');
+          const isSelected = selectedHandIndex === idx;
+          const isUsedInEq = usedWildHandIdx.has(idx);
+          btn.className = `game-card ${meta.bg}` + (isSelected ? ' selected' : '') + (isUsedInEq ? ' used' : '');
+          btn.disabled = !isMyTurn() || isUsedInEq;
+          btn.title = meta.label;
+          btn.innerHTML = buildCardInnerHtml(meta.badge, meta.bg, meta.isWild);
+          btn.onclick = () => selectHandCard(idx);
+          handGrid.appendChild(btn);
+        });
+      }
+
+      const alreadyDrawnSp = hasDrawnThisTurn(myId);
+      const drawBtn = document.getElementById('drawCardBtn');
+      const useBtn = document.getElementById('useSpecialBtn');
+      drawBtn.disabled = !isMyTurn() || alreadyDrawnSp || hand.length >= MAX_HAND_SIZE;
+      useBtn.disabled = !isMyTurn() || selectedHandIndex === null || !hand[selectedHandIndex];
+
+      if (selectedHandIndex !== null && hand[selectedHandIndex]) {
+        const meta = SPECIAL_META[hand[selectedHandIndex]];
+        if (meta && meta.desc) {
+          setGameStatus(meta.desc, true);
+        }
+      }
+    }
+
+    function renderGame() {
+      document.getElementById('roundInfo').textContent = `รอบที่ ${Math.min(gameState.round, MAX_ROUNDS)}/${MAX_ROUNDS}`;
+      document.getElementById('directionBadge').textContent = gameState.direction === 1 ? 'ตามเข็ม ↻' : 'ทวนเข็ม ↺';
+      document.getElementById('roomInfoText').textContent = isLocal2Mode
+        ? `เล่นในเครื่องเดียว • 2 คน`
+        : `ห้อง ${currentRoomCode} • ${gameState.players.length}/${gameState.maxPlayers} คน`;
+
+      const currentPlayer = gameState.players[gameState.turnIndex];
+      const turnEl = document.getElementById('turnPlayerName');
+      if (gameState.winner) {
+        turnEl.textContent = 'จบเกมแล้ว';
+      } else if (currentPlayer) {
+        turnEl.textContent = currentPlayer.id === myId ? `${currentPlayer.name} (ตาคุณ!)` : currentPlayer.name;
+      }
+
+      const scoresGrid = document.getElementById('scoresGrid');
+      scoresGrid.innerHTML = '';
+      gameState.players.forEach((p, idx) => {
+        const div = document.createElement('div');
+        const isTurn = !gameState.winner && idx === gameState.turnIndex;
+        div.className = 'score-card' + (isTurn ? ' active-player' : '');
+        const cardsCount = Array.isArray(p.hand) ? p.hand.length : 0;
+        div.innerHTML = `
+          <div class="stat-label">${p.name}${p.id === myId ? ' (คุณ)' : ''} • การ์ด ${cardsCount} ใบ</div>
+          <div class="stat-value">รอบนี้: ${p.roundPoints} แต้ม</div>
+          <div class="total-badge">คะแนนรวม: ${p.score} แต้ม</div>
+        `;
+        scoresGrid.appendChild(div);
+      });
+
+      const winnerBanner = document.getElementById('winnerBanner');
+      if (gameState.winner) {
+        winnerBanner.classList.remove('hidden');
+        document.getElementById('winnerTitle').textContent = `ผู้ชนะคือ ${gameState.winner}!`;
+        document.getElementById('winnerSub').textContent = 'ครบ 5 รอบหรือทำคะแนนถึง 10 แต้มแล้ว';
+      } else {
+        winnerBanner.classList.add('hidden');
+      }
+
+      const histEl = document.getElementById('historyList');
+      if (!gameState.history || gameState.history.length === 0) {
+        histEl.innerHTML = 'ยังไม่มีการเล่น';
+      } else {
+        histEl.innerHTML = gameState.history.map((h) => `<div class="history-item">${h}</div>`).join('');
+      }
+
+      renderEquationArea();
+      renderHandArea();
+    }
+  </script>
+</body>
+</html>
